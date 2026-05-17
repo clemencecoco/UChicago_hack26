@@ -1,0 +1,1251 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2867
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 <!DOCTYPE html>\
+<html lang="en">\
+<head>\
+<meta charset="UTF-8">\
+<meta name="viewport" content="width=device-width, initial-scale=1.0">\
+<title>Rabbit Hole \'97 Socratic Reading</title>\
+\
+<!-- ==============================\
+     FONTS\
+     Playfair Display = editorial display\
+     DM Mono = for UI labels / depth counter\
+============================== -->\
+<link rel="preconnect" href="https://fonts.googleapis.com">\
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">\
+\
+<style>\
+/* ==============================\
+   CSS VARIABLES \'97 edit here to retheme\
+============================== */\
+:root \{\
+  --ink:        #1a1816;\
+  --ink-muted:  #6b6560;\
+  --ink-faint:  #c8c2bc;\
+  --paper:      #f7f4ef;\
+  --paper-warm: #ede8e0;\
+  --paper-deep: #e0d9ce;\
+  --accent:     #b5410a;       /* rust red \'97 the rabbit hole color */\
+  --accent-light: #f4ddd2;\
+  --highlight:  #f0e68a;       /* clickable phrase highlight */\
+  --highlight-hover: #e6d44a;\
+  --depth-colors: #b5410a, #7c3abf, #1a6b8a, #2d7a3a; /* depth 1,2,3,4 */\
+\
+  --font-display: 'Playfair Display', Georgia, serif;\
+  --font-body:    'Libre Baskerville', Georgia, serif;\
+  --font-mono:    'DM Mono', 'Courier New', monospace;\
+\
+  --sidebar-w: 520px;\
+  --max-content: 680px;\
+\}\
+\
+/* ==============================\
+   RESET & BASE\
+============================== */\
+*, *::before, *::after \{ box-sizing: border-box; margin: 0; padding: 0; \}\
+\
+body \{\
+  background: var(--paper);\
+  color: var(--ink);\
+  font-family: var(--font-body);\
+  font-size: 18px;\
+  line-height: 1.75;\
+  min-height: 100vh;\
+\}\
+\
+/* ==============================\
+   LAYOUT \'97 2 panel split\
+   Left: the text you're reading\
+   Right: the rabbit hole conversation\
+============================== */\
+#app \{\
+  display: grid;\
+  grid-template-columns: 1fr var(--sidebar-w);\
+  grid-template-rows: auto 1fr;\
+  min-height: 100vh;\
+\}\
+\
+/* ==============================\
+   HEADER \'97 editorial masthead\
+============================== */\
+header \{\
+  grid-column: 1 / -1;\
+  border-bottom: 2px solid var(--ink);\
+  padding: 1.25rem 2.5rem;\
+  display: flex;\
+  align-items: baseline;\
+  gap: 1.5rem;\
+  background: var(--paper);\
+  position: sticky;\
+  top: 0;\
+  z-index: 100;\
+\}\
+\
+.masthead-title \{\
+  font-family: var(--font-display);\
+  font-size: 1.5rem;\
+  font-weight: 700;\
+  letter-spacing: -0.02em;\
+\}\
+\
+.masthead-subtitle \{\
+  font-family: var(--font-mono);\
+  font-size: 0.7rem;\
+  color: var(--ink-muted);\
+  text-transform: uppercase;\
+  letter-spacing: 0.12em;\
+\}\
+\
+.masthead-divider \{\
+  flex: 1;\
+  border: none;\
+  border-top: 1px solid var(--ink-faint);\
+  align-self: center;\
+\}\
+\
+.depth-badge \{\
+  font-family: var(--font-mono);\
+  font-size: 0.7rem;\
+  color: var(--ink-muted);\
+  display: flex;\
+  align-items: center;\
+  gap: 0.5rem;\
+\}\
+\
+.depth-dot \{\
+  width: 8px;\
+  height: 8px;\
+  border-radius: 50%;\
+  background: var(--ink-faint);\
+  transition: background 0.3s;\
+\}\
+\
+.depth-dot.active \{ background: var(--accent); \}\
+\
+/* ==============================\
+   LEFT PANEL \'97 reading area\
+============================== */\
+#reading-panel \{\
+  padding: 3rem 3rem 4rem 3.5rem;\
+  border-right: 1px solid var(--paper-deep);\
+  overflow-y: auto;\
+  max-height: calc(100vh - 60px);\
+\}\
+\
+/* ---- Paste area (shown before text is loaded) ---- */\
+#paste-section \{\
+  max-width: var(--max-content);\
+  margin: 0 auto;\
+\}\
+\
+.section-label \{\
+  font-family: var(--font-mono);\
+  font-size: 0.65rem;\
+  text-transform: uppercase;\
+  letter-spacing: 0.18em;\
+  color: var(--ink-muted);\
+  margin-bottom: 0.75rem;\
+  display: block;\
+\}\
+\
+#paste-area \{\
+  width: 100%;\
+  min-height: 220px;\
+  background: var(--paper-warm);\
+  border: 1.5px dashed var(--ink-faint);\
+  border-radius: 2px;\
+  padding: 1.5rem;\
+  font-family: var(--font-body);\
+  font-size: 1rem;\
+  color: var(--ink);\
+  resize: vertical;\
+  outline: none;\
+  transition: border-color 0.2s;\
+  line-height: 1.7;\
+\}\
+\
+#paste-area:focus \{ border-color: var(--ink-muted); border-style: solid; \}\
+#paste-area::placeholder \{ color: var(--ink-faint); font-style: italic; \}\
+\
+.load-btn \{\
+  margin-top: 1.25rem;\
+  display: inline-flex;\
+  align-items: center;\
+  gap: 0.5rem;\
+  background: var(--ink);\
+  color: var(--paper);\
+  font-family: var(--font-mono);\
+  font-size: 0.72rem;\
+  text-transform: uppercase;\
+  letter-spacing: 0.12em;\
+  padding: 0.6rem 1.25rem;\
+  border: none;\
+  cursor: pointer;\
+  transition: background 0.15s;\
+\}\
+\
+.load-btn:hover \{ background: var(--accent); \}\
+\
+/* ---- The actual reading text ---- */\
+#text-display \{ display: none; max-width: var(--max-content); margin: 0 auto; \}\
+\
+.text-source-label \{\
+  font-family: var(--font-mono);\
+  font-size: 0.65rem;\
+  text-transform: uppercase;\
+  letter-spacing: 0.18em;\
+  color: var(--ink-muted);\
+  margin-bottom: 2rem;\
+  padding-bottom: 0.75rem;\
+  border-bottom: 1px solid var(--ink-faint);\
+  display: flex;\
+  justify-content: space-between;\
+  align-items: center;\
+\}\
+\
+.reset-btn \{\
+  background: none;\
+  border: 1px solid var(--ink-faint);\
+  color: var(--ink-muted);\
+  font-family: var(--font-mono);\
+  font-size: 0.6rem;\
+  letter-spacing: 0.1em;\
+  text-transform: uppercase;\
+  padding: 0.25rem 0.6rem;\
+  cursor: pointer;\
+  transition: all 0.15s;\
+\}\
+\
+.reset-btn:hover \{ border-color: var(--ink); color: var(--ink); \}\
+\
+/* The rendered text paragraphs */\
+#text-content \{\
+  font-family: var(--font-body);\
+  font-size: 1.05rem;\
+  line-height: 1.8;\
+  color: var(--ink);\
+\}\
+\
+#text-content p \{ margin-bottom: 1.4em; \}\
+\
+/* Clickable phrase spans */\
+.phrase \{\
+  background: var(--highlight);\
+  padding: 0 2px;\
+  cursor: pointer;\
+  border-bottom: 1.5px solid var(--highlight-hover);\
+  transition: background 0.1s;\
+  position: relative;\
+\}\
+\
+.phrase:hover \{ background: var(--highlight-hover); \}\
+\
+.phrase.active \{\
+  background: var(--accent-light);\
+  border-bottom-color: var(--accent);\
+\}\
+\
+/* Instructions below text */\
+.select-hint \{\
+  margin-top: 2rem;\
+  padding: 1rem 1.25rem;\
+  background: var(--paper-warm);\
+  border-left: 3px solid var(--ink-faint);\
+  font-family: var(--font-mono);\
+  font-size: 0.72rem;\
+  color: var(--ink-muted);\
+  line-height: 1.6;\
+\}\
+\
+/* ==============================\
+   RIGHT PANEL \'97 the rabbit hole\
+============================== */\
+#rabbit-hole \{\
+  background: var(--paper-warm);\
+  display: flex;\
+  flex-direction: column;\
+  max-height: calc(100vh - 60px);\
+  border-left: 1px solid var(--paper-deep);\
+\}\
+\
+/* Empty state */\
+#hole-empty \{\
+  flex: 1;\
+  display: flex;\
+  flex-direction: column;\
+  align-items: center;\
+  justify-content: center;\
+  padding: 2.5rem;\
+  text-align: center;\
+  gap: 1rem;\
+\}\
+\
+.hole-empty-glyph \{\
+  font-family: var(--font-display);\
+  font-size: 4rem;\
+  color: var(--ink-faint);\
+  line-height: 1;\
+\}\
+\
+.hole-empty-text \{\
+  font-family: var(--font-mono);\
+  font-size: 0.68rem;\
+  text-transform: uppercase;\
+  letter-spacing: 0.15em;\
+  color: var(--ink-faint);\
+  line-height: 1.7;\
+  max-width: 220px;\
+\}\
+\
+/* Conversation thread */\
+#hole-thread \{\
+  display: none;\
+  flex-direction: column;\
+  flex: 1;\
+  overflow: hidden;\
+\}\
+\
+/* Breadcrumb trail showing depth */\
+#breadcrumb \{\
+  padding: 0.75rem 1.25rem;\
+  border-bottom: 1px solid var(--paper-deep);\
+  display: flex;\
+  align-items: center;\
+  gap: 0.4rem;\
+  flex-wrap: wrap;\
+  min-height: 42px;\
+\}\
+\
+.crumb \{\
+  font-family: var(--font-mono);\
+  font-size: 0.62rem;\
+  color: var(--ink-muted);\
+  text-transform: uppercase;\
+  letter-spacing: 0.08em;\
+  cursor: pointer;\
+  transition: color 0.15s;\
+  white-space: nowrap;\
+  max-width: 100px;\
+  overflow: hidden;\
+  text-overflow: ellipsis;\
+\}\
+\
+.crumb:hover \{ color: var(--accent); \}\
+.crumb.current \{ color: var(--ink); font-weight: 400; \}\
+\
+.crumb-sep \{\
+  font-family: var(--font-mono);\
+  font-size: 0.6rem;\
+  color: var(--ink-faint);\
+\}\
+\
+/* Messages scroll area */\
+#messages \{\
+  flex: 1;\
+  overflow-y: auto;\
+  padding: 1.5rem 1.25rem;\
+  display: flex;\
+  flex-direction: column;\
+  gap: 1.5rem;\
+\}\
+\
+/* Individual message bubbles */\
+.msg \{\
+  display: flex;\
+  flex-direction: column;\
+  gap: 0.3rem;\
+\}\
+\
+.msg-role \{\
+  font-family: var(--font-mono);\
+  font-size: 0.6rem;\
+  text-transform: uppercase;\
+  letter-spacing: 0.15em;\
+  color: var(--ink-faint);\
+\}\
+\
+.msg-body \{\
+  font-family: var(--font-body);\
+  font-size: 0.9rem;\
+  line-height: 1.7;\
+  color: var(--ink);\
+\}\
+\
+.msg.ai .msg-body \{\
+  font-style: italic;\
+  color: var(--accent);\
+  font-family: var(--font-display);\
+  font-size: 1rem;\
+\}\
+\
+.msg.context-phrase .msg-body \{\
+  font-family: var(--font-mono);\
+  font-size: 0.72rem;\
+  color: var(--ink-muted);\
+  padding: 0.5rem 0.75rem;\
+  background: var(--paper-deep);\
+  border-left: 2px solid var(--accent);\
+\}\
+\
+/* Clickable phrases inside AI response */\
+.phrase-in-response \{\
+  border-bottom: 1px dashed var(--accent);\
+  cursor: pointer;\
+  color: var(--accent);\
+  transition: opacity 0.15s;\
+\}\
+\
+.phrase-in-response:hover \{ opacity: 0.7; \}\
+\
+/* Loading dots */\
+.thinking \{\
+  display: flex;\
+  gap: 4px;\
+  align-items: center;\
+  padding: 0.5rem 0;\
+\}\
+\
+.thinking span \{\
+  width: 5px;\
+  height: 5px;\
+  border-radius: 50%;\
+  background: var(--accent);\
+  animation: bounce 1.2s infinite;\
+\}\
+\
+.thinking span:nth-child(2) \{ animation-delay: 0.2s; \}\
+.thinking span:nth-child(3) \{ animation-delay: 0.4s; \}\
+\
+@keyframes bounce \{\
+  0%, 80%, 100% \{ transform: translateY(0); opacity: 0.4; \}\
+  40% \{ transform: translateY(-5px); opacity: 1; \}\
+\}\
+\
+/* Input area */\
+#input-area \{\
+  border-top: 1px solid var(--paper-deep);\
+  padding: 1rem 1.25rem;\
+  background: var(--paper-warm);\
+\}\
+\
+#user-input \{\
+  width: 100%;\
+  background: var(--paper);\
+  border: 1px solid var(--paper-deep);\
+  padding: 0.65rem 0.85rem;\
+  font-family: var(--font-body);\
+  font-size: 0.9rem;\
+  color: var(--ink);\
+  outline: none;\
+  resize: none;\
+  min-height: 60px;\
+  max-height: 140px;\
+  line-height: 1.6;\
+  transition: border-color 0.2s;\
+\}\
+\
+#user-input:focus \{ border-color: var(--ink-muted); \}\
+\
+.input-row \{\
+  display: flex;\
+  justify-content: space-between;\
+  align-items: center;\
+  margin-top: 0.5rem;\
+\}\
+\
+.input-hint \{\
+  font-family: var(--font-mono);\
+  font-size: 0.6rem;\
+  color: var(--ink-faint);\
+  text-transform: uppercase;\
+  letter-spacing: 0.1em;\
+\}\
+\
+.send-btn \{\
+  background: var(--ink);\
+  color: var(--paper);\
+  border: none;\
+  font-family: var(--font-mono);\
+  font-size: 0.65rem;\
+  text-transform: uppercase;\
+  letter-spacing: 0.12em;\
+  padding: 0.45rem 0.9rem;\
+  cursor: pointer;\
+  transition: background 0.15s;\
+\}\
+\
+.send-btn:hover \{ background: var(--accent); \}\
+.send-btn:disabled \{ background: var(--ink-faint); cursor: not-allowed; \}\
+\
+/* Surface button \'97 go back up */\
+.surface-btn \{\
+  display: none;\
+  width: 100%;\
+  background: none;\
+  border: 1px solid var(--ink-faint);\
+  color: var(--ink-muted);\
+  font-family: var(--font-mono);\
+  font-size: 0.62rem;\
+  text-transform: uppercase;\
+  letter-spacing: 0.12em;\
+  padding: 0.45rem;\
+  cursor: pointer;\
+  text-align: center;\
+  margin-bottom: 0.6rem;\
+  transition: all 0.15s;\
+\}\
+\
+.surface-btn:hover \{ border-color: var(--ink); color: var(--ink); \}\
+\
+/* ==============================\
+   API KEY MODAL\
+============================== */\
+#api-modal \{\
+  position: fixed;\
+  inset: 0;\
+  background: rgba(26,24,22,0.75);\
+  display: flex;\
+  align-items: center;\
+  justify-content: center;\
+  z-index: 999;\
+\}\
+\
+.modal-box \{\
+  background: var(--paper);\
+  border: 1.5px solid var(--ink);\
+  padding: 2.5rem;\
+  width: 420px;\
+  max-width: 92vw;\
+\}\
+\
+.modal-title \{\
+  font-family: var(--font-display);\
+  font-size: 1.4rem;\
+  font-weight: 700;\
+  margin-bottom: 0.5rem;\
+\}\
+\
+.modal-sub \{\
+  font-family: var(--font-mono);\
+  font-size: 0.68rem;\
+  color: var(--ink-muted);\
+  text-transform: uppercase;\
+  letter-spacing: 0.12em;\
+  margin-bottom: 1.5rem;\
+\}\
+\
+.modal-box input \{\
+  width: 100%;\
+  background: var(--paper-warm);\
+  border: 1px solid var(--ink-faint);\
+  padding: 0.65rem 0.85rem;\
+  font-family: var(--font-mono);\
+  font-size: 0.8rem;\
+  color: var(--ink);\
+  outline: none;\
+  margin-bottom: 1rem;\
+  transition: border-color 0.2s;\
+\}\
+\
+.modal-box input:focus \{ border-color: var(--ink); \}\
+\
+.modal-btn \{\
+  width: 100%;\
+  background: var(--ink);\
+  color: var(--paper);\
+  border: none;\
+  font-family: var(--font-mono);\
+  font-size: 0.72rem;\
+  text-transform: uppercase;\
+  letter-spacing: 0.12em;\
+  padding: 0.7rem;\
+  cursor: pointer;\
+  transition: background 0.15s;\
+\}\
+\
+.modal-btn:hover \{ background: var(--accent); \}\
+\
+.modal-note \{\
+  font-family: var(--font-mono);\
+  font-size: 0.6rem;\
+  color: var(--ink-faint);\
+  margin-top: 0.75rem;\
+  line-height: 1.6;\
+\}\
+\
+/* ==============================\
+   DEMO TEXT SAMPLES\
+============================== */\
+.sample-row \{\
+  display: flex;\
+  gap: 0.5rem;\
+  margin-top: 0.75rem;\
+  flex-wrap: wrap;\
+\}\
+\
+.sample-btn \{\
+  background: none;\
+  border: 1px solid var(--ink-faint);\
+  color: var(--ink-muted);\
+  font-family: var(--font-mono);\
+  font-size: 0.6rem;\
+  text-transform: uppercase;\
+  letter-spacing: 0.1em;\
+  padding: 0.3rem 0.65rem;\
+  cursor: pointer;\
+  transition: all 0.15s;\
+\}\
+\
+.sample-btn:hover \{ border-color: var(--accent); color: var(--accent); \}\
+\
+/* ==============================\
+   FLOATING SELECTION TOOLTIP\
+   Appears when user highlights text\
+============================== */\
+#selection-tooltip \{\
+  position: fixed;\
+  display: none;\
+  z-index: 200;\
+  transform: translateX(-50%);\
+\}\
+\
+.tooltip-inner \{\
+  background: var(--ink);\
+  color: var(--paper);\
+  font-family: var(--font-mono);\
+  font-size: 0.65rem;\
+  text-transform: uppercase;\
+  letter-spacing: 0.12em;\
+  padding: 0.45rem 0.9rem;\
+  white-space: nowrap;\
+  cursor: pointer;\
+  transition: background 0.15s;\
+  display: flex;\
+  align-items: center;\
+  gap: 0.5rem;\
+\}\
+\
+.tooltip-inner:hover \{ background: var(--accent); \}\
+\
+.tooltip-arrow \{\
+  width: 0;\
+  height: 0;\
+  border-left: 6px solid transparent;\
+  border-right: 6px solid transparent;\
+  border-top: 6px solid var(--ink);\
+  margin: 0 auto;\
+\}\
+\
+/* Updated hint text */\
+.select-hint strong \{\
+  color: var(--ink);\
+  font-style: normal;\
+\}\
+\
+/* ==============================\
+   SCROLLBAR styling\
+============================== */\
+::-webkit-scrollbar \{ width: 4px; \}\
+::-webkit-scrollbar-track \{ background: transparent; \}\
+::-webkit-scrollbar-thumb \{ background: var(--ink-faint); border-radius: 2px; \}\
+::-webkit-scrollbar-thumb:hover \{ background: var(--ink-muted); \}\
+\
+/* ==============================\
+   RESPONSIVE \'97 collapse sidebar on mobile\
+============================== */\
+@media (max-width: 760px) \{\
+  #app \{ grid-template-columns: 1fr; grid-template-rows: auto auto; \}\
+  #rabbit-hole \{ max-height: 50vh; border-left: none; border-top: 2px solid var(--ink); \}\
+  #reading-panel \{ max-height: none; \}\
+\}\
+</style>\
+</head>\
+<body>\
+\
+<!-- ==============================\
+     API KEY MODAL\
+     Shows on first load\
+============================== -->\
+<div id="api-modal">\
+  <div class="modal-box">\
+    <div class="modal-title">Rabbit Hole</div>\
+    <div class="modal-sub">Socratic Reading \'97 Enter to Begin</div>\
+    <input type="password" id="api-key-input" placeholder="sk-ant-..." autocomplete="off" />\
+    <button class="modal-btn" onclick="saveApiKey()">Enter the Hole \uc0\u8594 </button>\
+    <div class="modal-note">\
+      Your key stays in your browser only.<br>\
+      Needed to call Claude for Socratic questioning.\
+    </div>\
+  </div>\
+</div>\
+\
+<!-- Floating tooltip on text selection -->\
+<div id="selection-tooltip" onmousedown="event.preventDefault(); triggerSelectionHole();">\
+  <div class="tooltip-inner">\uc0\u8595  Ask about this</div>\
+  <div class="tooltip-arrow"></div>\
+</div>\
+\
+<!-- ==============================\
+     MAIN APP\
+============================== -->\
+<div id="app">\
+\
+  <!-- HEADER -->\
+  <header>\
+    <span class="masthead-title">Rabbit Hole</span>\
+    <span class="masthead-subtitle">Socratic Reading Engine</span>\
+    <div class="masthead-divider"></div>\
+    <div class="depth-badge">\
+      <span style="font-size:0.62rem;text-transform:uppercase;letter-spacing:0.1em;">Depth</span>\
+      <!-- Dots 1-4 represent how deep you've gone -->\
+      <div class="depth-dot" id="dot-1"></div>\
+      <div class="depth-dot" id="dot-2"></div>\
+      <div class="depth-dot" id="dot-3"></div>\
+      <div class="depth-dot" id="dot-4"></div>\
+    </div>\
+  </header>\
+\
+  <!-- LEFT \'97 READING PANEL -->\
+  <main id="reading-panel">\
+\
+    <!-- PASTE SECTION (visible before text is loaded) -->\
+    <div id="paste-section">\
+      <span class="section-label">01 \'97 Paste Your Text</span>\
+      <textarea\
+        id="paste-area"\
+        placeholder="Paste any dense text here \'97 a research abstract, a philosophy passage, a medical paragraph, a Wikipedia section. Then select any phrase you don't understand, and the Socratic questioning begins."\
+      ></textarea>\
+\
+      <!-- Sample texts for demo -->\
+      <div class="sample-row">\
+        <span style="font-family:var(--font-mono);font-size:0.6rem;color:var(--ink-faint);text-transform:uppercase;letter-spacing:0.1em;align-self:center;">Try a sample \uc0\u8594 </span>\
+        <button class="sample-btn" onclick="loadSample('transformer')">Transformer</button>\
+        <button class="sample-btn" onclick="loadSample('quantum')">Quantum</button>\
+        <button class="sample-btn" onclick="loadSample('philosophy')">Philosophy</button>\
+        <button class="sample-btn" onclick="loadSample('biology')">Biology</button>\
+      </div>\
+\
+      <div>\
+        <button class="load-btn" onclick="loadText()">Begin Reading \uc0\u8594 </button>\
+      </div>\
+    </div>\
+\
+    <!-- TEXT DISPLAY (visible after text is loaded) -->\
+    <div id="text-display">\
+      <div class="text-source-label">\
+        <span>Reading</span>\
+        <button class="reset-btn" onclick="resetText()">\uc0\u8592  New Text</button>\
+      </div>\
+      <div id="text-content"></div>\
+      <div class="select-hint">\
+        Highlight any word, phrase, sentence, or paragraph \'97 then click <strong>"\uc0\u8595  Ask about this"</strong> to begin Socratic questioning.\
+      </div>\
+    </div>\
+\
+  </main>\
+\
+  <!-- RIGHT \'97 RABBIT HOLE PANEL -->\
+  <aside id="rabbit-hole">\
+\
+    <!-- Empty state -->\
+    <div id="hole-empty">\
+      <div class="hole-empty-glyph">\uc0\u8595 </div>\
+      <div class="hole-empty-text">\
+        Select a phrase from your text<br>to begin the descent.\
+      </div>\
+    </div>\
+\
+    <!-- Active conversation thread -->\
+    <div id="hole-thread">\
+\
+      <!-- Breadcrumb showing depth trail -->\
+      <div id="breadcrumb"></div>\
+\
+      <!-- Messages -->\
+      <div id="messages"></div>\
+\
+      <!-- Input for user's answer -->\
+      <div id="input-area">\
+        <button class="surface-btn" id="surface-btn" onclick="surfaceUp()">\uc0\u8593  Surface \'97 go back up</button>\
+        <textarea\
+          id="user-input"\
+          placeholder="Think it through, then respond\'85"\
+          rows="2"\
+          onkeydown="handleKey(event)"\
+        ></textarea>\
+        <div class="input-row">\
+          <span class="input-hint">Enter to send \'b7 Shift+Enter for newline</span>\
+          <button class="send-btn" id="send-btn" onclick="sendAnswer()">Answer \uc0\u8594 </button>\
+        </div>\
+      </div>\
+    </div>\
+\
+  </aside>\
+\
+</div>\
+\
+<script>\
+/* ==============================\
+   STATE\
+============================== */\
+let apiKey = '';\
+\
+// Each "node" is a conversation at a specific depth\
+// Stack of \{ phrase, messages: [\{role, content\}], parentPhrase \}\
+let conversationStack = [];\
+let currentDepth = 0;   // 0 = no hole open\
+let isWaiting = false;\
+\
+/* ==============================\
+   SAMPLE TEXTS\
+============================== */\
+const SAMPLES = \{\
+  transformer: `The Transformer architecture relies on a mechanism called self-attention, which allows the model to weigh the relevance of different tokens in a sequence when encoding each token's representation. Unlike recurrent models that process sequences step-by-step, Transformers process all tokens in parallel, computing attention scores via scaled dot-products of query, key, and value matrices derived from learned linear projections of the input embeddings. Positional encodings are added to give the model information about token order, since attention itself is permutation-invariant.`,\
+\
+  quantum: `Quantum entanglement is a phenomenon in which two or more particles become correlated in such a way that the quantum state of each particle cannot be described independently of the others, even when separated by large distances. Measurement of one particle instantaneously determines the state of the other, a feature Einstein described as "spooky action at a distance." This does not violate relativity because no information is transmitted faster than light\'97the correlations only become apparent when the measurement results are compared through classical channels.`,\
+\
+  philosophy: `Kant's Critique of Pure Reason distinguishes between analytic and synthetic judgments, and between a priori and a posteriori knowledge. Analytic judgments are those where the predicate is contained within the subject concept\'97"all bachelors are unmarried" is analytic. Synthetic judgments add new information not contained in the subject. Kant's central question concerns synthetic a priori knowledge: judgments that are both genuinely informative and knowable independent of experience, such as mathematical truths and the principle of causality.`,\
+\
+  biology: `CRISPR-Cas9 is a genome editing tool derived from a bacterial adaptive immune system. The Cas9 protein is guided to a specific DNA sequence by a synthetic guide RNA (sgRNA) that is complementary to the target strand. Upon binding, Cas9 introduces a double-strand break at the target site. The cell's own DNA repair machinery then takes over: error-prone non-homologous end joining (NHEJ) introduces insertions or deletions that typically disrupt gene function, while homology-directed repair (HDR) can incorporate a provided DNA template with precise edits.`\
+\};\
+\
+/* ==============================\
+   API KEY\
+============================== */\
+function saveApiKey() \{\
+  const input = document.getElementById('api-key-input').value.trim();\
+  if (!input.startsWith('sk-')) \{\
+    document.getElementById('api-key-input').style.borderColor = '#b5410a';\
+    return;\
+  \}\
+  apiKey = input;\
+  document.getElementById('api-modal').style.display = 'none';\
+\}\
+\
+/* ==============================\
+   SAMPLE LOADING\
+============================== */\
+function loadSample(key) \{\
+  document.getElementById('paste-area').value = SAMPLES[key];\
+\}\
+\
+/* ==============================\
+   TEXT LOADING & RENDERING\
+   Wraps phrases in clickable spans.\
+   Strategy: wrap entire words so user can click any word.\
+============================== */\
+function loadText() \{\
+  const raw = document.getElementById('paste-area').value.trim();\
+  if (!raw) return;\
+\
+  const paragraphs = raw.split(/\\n+/).filter(p => p.trim());\
+  const contentEl = document.getElementById('text-content');\
+  contentEl.innerHTML = '';\
+\
+  // Render as plain text paragraphs \'97 NO onclick spans\
+  // Selection is handled separately via mouseup on the container\
+  paragraphs.forEach(para => \{\
+    const p = document.createElement('p');\
+    p.textContent = para;\
+    contentEl.appendChild(p);\
+  \});\
+\
+  // Single listener on the content div\
+  contentEl.addEventListener('mouseup', handleSelection);\
+\
+  document.getElementById('paste-section').style.display = 'none';\
+  document.getElementById('text-display').style.display = 'block';\
+\}\
+\
+/* Handle text selection \'97 fires on mouseup inside the text content */\
+let pendingSelection = '';\
+let tooltipVisible = false;\
+\
+function handleSelection(e) \{\
+  const selection = window.getSelection();\
+  const selected = selection.toString().trim();\
+\
+  if (selected.length < 2) \{\
+    hideTooltip();\
+    return;\
+  \}\
+\
+  pendingSelection = selected;\
+  tooltipVisible = true;\
+\
+  // Position the tooltip using clientX/clientY from the mouse event\
+  const tooltip = document.getElementById('selection-tooltip');\
+  tooltip.style.display = 'block';\
+  tooltip.style.left = e.clientX + 'px';\
+  tooltip.style.top = (e.clientY - 52) + 'px';\
+\}\
+\
+function hideTooltip() \{\
+  document.getElementById('selection-tooltip').style.display = 'none';\
+  tooltipVisible = false;\
+  pendingSelection = '';\
+\}\
+\
+function triggerSelectionHole() \{\
+  const phrase = pendingSelection;\
+  hideTooltip();\
+  window.getSelection().removeAllRanges();\
+  if (phrase) startHoleWithPhrase(phrase);\
+\}\
+\
+document.addEventListener('mousedown', (e) => \{\
+  if (!e.target.closest('#selection-tooltip')) \{\
+    hideTooltip();\
+  \}\
+\});\
+\
+function resetText() \{\
+  document.getElementById('paste-section').style.display = 'block';\
+  document.getElementById('text-display').style.display = 'none';\
+  document.getElementById('paste-area').value = '';\
+  resetHole();\
+\}\
+\
+/* ==============================\
+   RABBIT HOLE \'97 CORE LOGIC\
+============================== */\
+\
+// Core: open a new hole at current depth\
+function startHoleWithPhrase(phrase) \{\
+  if (isWaiting) return;\
+\
+  // If we already have a stack going at this depth, it's a new branch\
+  conversationStack = conversationStack.slice(0, currentDepth);\
+\
+  conversationStack.push(\{\
+    phrase: phrase,\
+    messages: [],\
+    parentPhrase: currentDepth > 0 ? conversationStack[currentDepth - 1].phrase : null\
+  \});\
+\
+  currentDepth = conversationStack.length;\
+\
+  // Show the thread panel\
+  document.getElementById('hole-empty').style.display = 'none';\
+  document.getElementById('hole-thread').style.display = 'flex';\
+\
+  updateBreadcrumb();\
+  renderMessages();\
+  updateDepthDots();\
+\
+  // Fire the first Socratic question\
+  askSocratic(phrase);\
+\}\
+\
+// Go deeper from within an AI response\
+function goDeeper(phrase) \{\
+  conversationStack.push(\{\
+    phrase: phrase,\
+    messages: [],\
+    parentPhrase: conversationStack[conversationStack.length - 1].phrase\
+  \});\
+  currentDepth = conversationStack.length;\
+  updateBreadcrumb();\
+  renderMessages();\
+  updateDepthDots();\
+  askSocratic(phrase);\
+\}\
+\
+// Surface back up one level\
+function surfaceUp() \{\
+  if (currentDepth <= 1) \{\
+    resetHole();\
+    return;\
+  \}\
+  currentDepth--;\
+  conversationStack = conversationStack.slice(0, currentDepth);\
+  updateBreadcrumb();\
+  renderMessages();\
+  updateDepthDots();\
+\}\
+\
+// Navigate to a specific crumb\
+function navToCrumb(index) \{\
+  currentDepth = index + 1;\
+  conversationStack = conversationStack.slice(0, currentDepth);\
+  updateBreadcrumb();\
+  renderMessages();\
+  updateDepthDots();\
+\}\
+\
+function resetHole() \{\
+  conversationStack = [];\
+  currentDepth = 0;\
+  document.getElementById('hole-empty').style.display = 'flex';\
+  document.getElementById('hole-thread').style.display = 'none';\
+  document.getElementById('surface-btn').style.display = 'none';\
+  updateDepthDots();\
+\}\
+\
+/* ==============================\
+   API CALL \'97 Socratic Questioning\
+============================== */\
+async function askSocratic(phrase) \{\
+  if (isWaiting) return;\
+  isWaiting = true;\
+\
+  const node = conversationStack[currentDepth - 1];\
+\
+  // Build the system prompt \'97 adapts based on length of selection\
+  const isLong = phrase.split(' ').length > 6;\
+  const systemPrompt = isLong\
+    ? `You are a master Socratic teacher. The student has highlighted a full sentence or paragraph they don't understand. Your job is to help them unpack its core idea through questioning \'97 never by explaining it directly.\
+\
+Rules:\
+1. Identify the ONE central claim or idea in what they selected.\
+2. Ask a single question that probes whether they understand that core idea.\
+3. Use analogy, prior knowledge, or concrete experience in your question.\
+4. NEVER explain or summarize what the passage says.\
+5. Keep your question under 40 words. End with a question mark.\
+6. Optionally add "(curious about [specific term from the passage]?)" to invite a deeper dive on a key term.`\
+    : `You are a master Socratic teacher. Your ONLY job is to ask questions, never to explain or define.\
+\
+Rules you MUST follow:\
+1. NEVER define the phrase or concept directly. Not even partially.\
+2. NEVER say "this means..." or "this refers to..." or give away the answer.\
+3. ALWAYS respond with exactly ONE short, well-crafted question.\
+4. The question should guide the person to discover the meaning themselves through their existing knowledge.\
+5. Questions should relate to concrete experience, analogy, or prior knowledge the person likely has.\
+6. Keep questions under 30 words. Short is better.\
+7. End with a question mark.\
+8. Occasionally (not always), after your question, you may add a small observation that opens a new angle \'97 wrap it in parentheses, keep it under 10 words, don't answer the question.\
+\
+The person is trying to understand a phrase or concept from a text they are reading. Do not reveal that you know what the phrase means. Guide them to figure it out.`;\
+\
+  const firstMessage = isLong\
+    ? `I don't understand this passage from what I'm reading: "$\{phrase\}"`\
+    : `I don't understand this phrase from what I'm reading: "$\{phrase\}"`;\
+\
+  // Build message history for this conversation node\
+  const messages = [...node.messages, \{\
+    role: 'user',\
+    content: firstMessage\
+  \}];\
+\
+  // Add thinking indicator\
+  addThinkingIndicator();\
+\
+  try \{\
+    const response = await fetch('https://api.anthropic.com/v1/messages', \{\
+      method: 'POST',\
+      headers: \{\
+        'Content-Type': 'application/json',\
+        'x-api-key': apiKey,\
+        'anthropic-version': '2023-06-01',\
+        'anthropic-dangerous-direct-browser-access': 'true'\
+      \},\
+      body: JSON.stringify(\{\
+        model: 'claude-sonnet-4-20250514',\
+        max_tokens: 200,\
+        system: systemPrompt,\
+        messages: messages\
+      \})\
+    \});\
+\
+    const data = await response.json();\
+    const aiText = data.content?.[0]?.text || 'What do you already know about this topic?';\
+\
+    // Store in node messages\
+    node.messages.push(\{ role: 'user', content: firstMessage \});\
+    node.messages.push(\{ role: 'assistant', content: aiText \});\
+\
+    removeThinkingIndicator();\
+    renderMessages();\
+    document.getElementById('user-input').focus();\
+\
+  \} catch (err) \{\
+    removeThinkingIndicator();\
+    addErrorMessage('Could not reach Claude. Check your API key.');\
+  \}\
+\
+  isWaiting = false;\
+\}\
+\
+/* Send the user's answer and get the next Socratic question */\
+async function sendAnswer() \{\
+  const input = document.getElementById('user-input');\
+  const answer = input.value.trim();\
+  if (!answer || isWaiting) return;\
+\
+  input.value = '';\
+  isWaiting = true;\
+\
+  const node = conversationStack[currentDepth - 1];\
+  node.messages.push(\{ role: 'user', content: answer \});\
+\
+  renderMessages();\
+  addThinkingIndicator();\
+\
+  const systemPrompt = `You are a master Socratic teacher. Your ONLY job is to ask questions, never to explain or define.\
+\
+Rules:\
+1. NEVER define or explain the concept directly.\
+2. Build on what the person just said \'97 acknowledge their thinking briefly (3-5 words max), then pivot to a new angle with a question.\
+3. If they are getting closer to understanding, ask a question that helps them take the final step.\
+4. If they are way off, ask a question that gently redirects without telling them they are wrong.\
+5. Keep your response under 50 words total.\
+6. Always end with exactly one question.\
+7. Occasionally suggest they might want to go deeper on a specific related term \'97 say something like "(curious about [term]?)" at the end.`;\
+\
+  try \{\
+    const response = await fetch('https://api.anthropic.com/v1/messages', \{\
+      method: 'POST',\
+      headers: \{\
+        'Content-Type': 'application/json',\
+        'x-api-key': apiKey,\
+        'anthropic-version': '2023-06-01',\
+        'anthropic-dangerous-direct-browser-access': 'true'\
+      \},\
+      body: JSON.stringify(\{\
+        model: 'claude-sonnet-4-20250514',\
+        max_tokens: 200,\
+        system: systemPrompt,\
+        messages: node.messages\
+      \})\
+    \});\
+\
+    const data = await response.json();\
+    const aiText = data.content?.[0]?.text || 'What else comes to mind?';\
+\
+    node.messages.push(\{ role: 'assistant', content: aiText \});\
+\
+    removeThinkingIndicator();\
+    renderMessages();\
+    document.getElementById('user-input').focus();\
+\
+  \} catch (err) \{\
+    removeThinkingIndicator();\
+    addErrorMessage('Could not reach Claude. Check your API key.');\
+  \}\
+\
+  isWaiting = false;\
+\}\
+\
+/* ==============================\
+   RENDERING\
+============================== */\
+function renderMessages() \{\
+  const container = document.getElementById('messages');\
+  container.innerHTML = '';\
+\
+  const node = conversationStack[currentDepth - 1];\
+  if (!node) return;\
+\
+  // Show the phrase being explored\
+  const phraseMsg = document.createElement('div');\
+  phraseMsg.className = 'msg context-phrase';\
+  phraseMsg.innerHTML = `\
+    <div class="msg-role">Exploring</div>\
+    <div class="msg-body">"$\{node.phrase\}"</div>\
+  `;\
+  container.appendChild(phraseMsg);\
+\
+  // Render all messages\
+  node.messages.forEach(msg => \{\
+    const el = document.createElement('div');\
+    el.className = `msg $\{msg.role === 'assistant' ? 'ai' : 'user'\}`;\
+    el.innerHTML = `\
+      <div class="msg-role">$\{msg.role === 'assistant' ? 'Socrates' : 'You'\}</div>\
+      <div class="msg-body">$\{formatAiText(msg.content)\}</div>\
+    `;\
+    container.appendChild(el);\
+  \});\
+\
+  // Show surface button if we're deep\
+  document.getElementById('surface-btn').style.display =\
+    currentDepth > 1 ? 'block' : 'none';\
+\
+  // Scroll to bottom\
+  container.scrollTop = container.scrollHeight;\
+\}\
+\
+// Parse AI text \'97 make "(curious about X?)" into clickable rabbit holes\
+function formatAiText(text) \{\
+  // Detect "(curious about [term]?)" pattern and make it clickable\
+  return text.replace(/\\(curious about ([^?]+)\\?\\)/gi, (match, term) => \{\
+    return `<span class="phrase-in-response" onclick="goDeeper('$\{term.trim()\}')">(curious about $\{term\}? \uc0\u8595 )</span>`;\
+  \});\
+\}\
+\
+function addThinkingIndicator() \{\
+  const container = document.getElementById('messages');\
+  const el = document.createElement('div');\
+  el.id = 'thinking-indicator';\
+  el.className = 'msg ai';\
+  el.innerHTML = `\
+    <div class="msg-role">Socrates</div>\
+    <div class="thinking">\
+      <span></span><span></span><span></span>\
+    </div>\
+  `;\
+  container.appendChild(el);\
+  container.scrollTop = container.scrollHeight;\
+\}\
+\
+function removeThinkingIndicator() \{\
+  const el = document.getElementById('thinking-indicator');\
+  if (el) el.remove();\
+\}\
+\
+function addErrorMessage(text) \{\
+  const container = document.getElementById('messages');\
+  const el = document.createElement('div');\
+  el.className = 'msg';\
+  el.innerHTML = `<div class="msg-body" style="color:var(--accent);font-family:var(--font-mono);font-size:0.72rem;">$\{text\}</div>`;\
+  container.appendChild(el);\
+\}\
+\
+/* Update the depth breadcrumb trail */\
+function updateBreadcrumb() \{\
+  const bc = document.getElementById('breadcrumb');\
+  bc.innerHTML = '';\
+\
+  conversationStack.forEach((node, i) => \{\
+    if (i > 0) \{\
+      const sep = document.createElement('span');\
+      sep.className = 'crumb-sep';\
+      sep.textContent = '\uc0\u8594 ';\
+      bc.appendChild(sep);\
+    \}\
+\
+    const crumb = document.createElement('span');\
+    crumb.className = `crumb $\{i === currentDepth - 1 ? 'current' : ''\}`;\
+    crumb.textContent = node.phrase.length > 12 ? node.phrase.slice(0, 12) + '\'85' : node.phrase;\
+    crumb.title = node.phrase;\
+    crumb.onclick = () => navToCrumb(i);\
+    bc.appendChild(crumb);\
+  \});\
+\}\
+\
+/* Update depth indicator dots in header */\
+function updateDepthDots() \{\
+  for (let i = 1; i <= 4; i++) \{\
+    const dot = document.getElementById(`dot-$\{i\}`);\
+    dot.classList.toggle('active', i <= currentDepth);\
+  \}\
+\}\
+\
+/* ==============================\
+   KEYBOARD HANDLING\
+============================== */\
+function handleKey(e) \{\
+  if (e.key === 'Enter' && !e.shiftKey) \{\
+    e.preventDefault();\
+    sendAnswer();\
+  \}\
+\}\
+</script>\
+</body>\
+</html>}
